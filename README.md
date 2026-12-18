@@ -1,10 +1,43 @@
-# Chest X-ray Lung Segmentation & Enhancement Evaluation (MATLAB)
+# Chest X-ray lung segmentation with PyTorch and MATLAB
 
-A classical Digital Image Processing (DIP) pipeline for chest X-rays: contrast enhancement, noise removal, automatic lung segmentation, quantitative evaluation against ground-truth masks, and a heuristic ROI analysis. No deep learning is used.
+Does contrast enhancement help a small neural network trace lung boundaries? On one split of the Montgomery County dataset, both models achieved their highest mean test Dice with plain grayscale inputs. The selected model scored lower on radiographs from a second site.
 
-Evaluated on the **Montgomery County CXR dataset (138 images)**.
+[Run the local demo](STUDY.md#local-demo) · [Reproduce the study](STUDY.md#reproduce-the-study) · [View per-case results](reports/study/) · [MATLAB pipeline](#matlab-pipeline)
 
-## Example segmentation
+**Research use only.** These models estimate lung regions. They cannot diagnose disease.
+
+## Where the model makes mistakes
+
+![Median and lowest Dice examples from the Montgomery test set with masks and pixel errors](reports/study/errors.png)
+
+Teal shows overlap, orange shows extra predicted pixels and purple marks missed regions. In the lower example, the predicted mask extends below the reference boundary on the right side of the image.
+
+## Preprocessing experiment
+
+All six runs used the same 96 training, 21 validation and 21 test cases. Validation Dice determined both the checkpoint for each run and the model used for the external evaluation. Scores are means of individual image scores at 96 × 96 resolution.
+
+| Model | Input | Validation Dice | Test Dice | Test IoU |
+|---|---|---:|---:|---:|
+| U-Net | Grayscale | 0.9174 | 0.9358 | 0.8800 |
+| Attention U-Net | Grayscale | 0.9352 | 0.9452 | 0.8964 |
+| U-Net | CLAHE | 0.9170 | 0.9346 | 0.8777 |
+| Attention U-Net | CLAHE | 0.9279 | 0.9383 | 0.8846 |
+| U-Net | CLAHE + Wiener | 0.9263 | 0.9343 | 0.8775 |
+| Attention U-Net | CLAHE + Wiener | 0.9171 | 0.9236 | 0.8594 |
+
+For U-Net, the [paired 95% bootstrap intervals](reports/study/contrasts.csv) for both changes in Dice included zero. For Attention U-Net, adding CLAHE and Wiener filtering reduced mean Dice by 0.0216 compared with grayscale (95% interval for the change −0.0309 to −0.0152). This experiment used one seed and one split, so the effect may vary with retraining.
+
+### External evaluation
+
+The grayscale Attention U-Net reached **0.945 mean Dice on Montgomery** and **0.868 on [40 Shenzhen cases](reports/study/external.csv)** without retraining. On Shenzhen the median Dice was 0.900 and the lowest was 0.444. Differences in image acquisition, case selection and reference masks may all contribute. This small balanced sample cannot establish clinical performance.
+
+See the [full metrics](reports/study/summary.csv) for precision, recall, boundary distance, CPU timing and checkpoint size. The historical MATLAB scores below cover all 138 Montgomery images at a different resolution. They are separate from the held-out experiment.
+
+## Classical image processing in MATLAB
+
+The original project uses contrast enhancement, noise removal, thresholding, morphology and a heuristic region-of-interest analysis.
+
+### Classical segmentation example
 
 ![Montgomery chest radiograph beside the estimated lung regions and the reference lung mask](reports/figures/montgomery.png)
 
@@ -36,7 +69,7 @@ disp(outDir)
 
 </details>
 
-## Pipeline
+## MATLAB pipeline
 
 1. Grayscale conversion
 2. Contrast enhancement with CLAHE (`adapthisteq`)
@@ -45,7 +78,7 @@ disp(outDir)
 5. Evaluation against reference lung masks (Dice, IoU)
 6. ROI analysis from local contrast, local texture and Canny edge density, with rib-like structures suppressed
 
-## Results
+## Reported MATLAB results
 
 ### Segmentation (138 images)
 
@@ -79,9 +112,16 @@ CLAHE increases information content (entropy) and edge detail; the Wiener filter
 
 ```
 .
+├── app.py                                 # Local Streamlit viewer
+├── lung/                                  # PyTorch study and evaluation
+├── tests/                                 # Training and metric checks
+├── STUDY.md                               # Reproduction guide
+├── requirements.txt
+├── reports/study/                         # Scores, split, figure and selected weights
 ├── examples/                              # Optional Python preview
 ├── reports/figures/                       # Sample and result charts
 ├── src/
+│   ├── heldout_scores.m                   # Filter workbook rows to the test split
 │   ├── chest_xray_main.m                  # basic pipeline
 │   ├── chest_xray_groundtruth.m           # segmentation + Dice/IoU on one image
 │   ├── chest_xray_improved.m              # improved segmentation
@@ -97,7 +137,7 @@ CLAHE increases information content (entropy) and edge detail; the Wiener filter
 └── README.md
 ```
 
-## How to run
+## Run the MATLAB scripts
 
 **Requirements:** MATLAB with the Image Processing Toolbox.
 
