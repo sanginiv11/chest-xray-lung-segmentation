@@ -2,7 +2,9 @@
 
 Does contrast enhancement help a small neural network trace lung boundaries? On one split of the Montgomery County dataset, both models achieved their highest mean test Dice with plain grayscale inputs. The selected model scored lower on radiographs from a second site.
 
-[Run the local demo](STUDY.md#local-demo) · [Reproduce the study](STUDY.md#reproduce-the-study) · [View per-case results](reports/study/) · [MATLAB pipeline](#matlab-pipeline)
+[**Open the Streamlit demo**](https://sangini-lung-segmentation.onrender.com/) · [Run the local demo](STUDY.md#local-demo) · [Reproduce the study](STUDY.md#reproduce-the-study) · [View per-case results](reports/study/) · [MATLAB pipeline](#matlab-pipeline)
+
+The free Render demo may take a minute to wake up. Upload only de-identified PNG or JPEG images (up to 10 MB). The hosted app processes uploads on Render.
 
 **Research use only.** These models estimate lung regions. They cannot diagnose disease.
 
