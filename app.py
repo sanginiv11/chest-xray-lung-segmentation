@@ -4,17 +4,38 @@ from pathlib import Path
 
 import numpy as np
 import streamlit as st
-import torch
 from PIL import Image, UnidentifiedImageError
 
-from lung.inference import predict
+
 
 st.set_page_config(page_title="Montgomery lung masks", layout="wide")
 st.title("Lung segmentation explorer")
 st.caption(
     "Research demonstration only. Use de-identified images. Never use these masks for diagnosis or care."
 )
-torch.set_num_threads(2)
+view = st.radio(
+    "Explore the model", ["Study results", "Upload an X-ray"], horizontal=True
+)
+if view == "Study results":
+    st.subheader("Attention U-Net on chest X-rays")
+    st.write(
+        "These saved results show how closely the predicted lung regions matched "
+        "the reference masks. A Dice score of 1 means perfect overlap."
+    )
+    left, right = st.columns(2)
+    left.metric("Montgomery · 21 test images · mean Dice", "0.945")
+    right.metric("Shenzhen · 40 external images · mean Dice", "0.868")
+    st.caption("The same model was tested on Shenzhen images without retraining.")
+    st.image(
+        str(Path(__file__).resolve().parent / "reports/study/errors.png"),
+        caption="Montgomery test set · Median Dice case above and lowest Dice case below. "
+        "Teal shows overlap, orange shows extra predictions and purple shows missed regions.",
+        width="stretch",
+    )
+    st.markdown("[View the full study](https://github.com/sanginiv11/chest-xray-lung-segmentation#preprocessing-experiment)")
+    st.stop()
+
+st.caption("Uploads are processed on the server. Use only de-identified images.")
 paths = sorted(Path("reports/study").glob("*.pt")) + sorted(Path("runs").glob("*/*.pt"))
 if not paths:
     st.info(
@@ -44,6 +65,10 @@ except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
     st.error("Unable to open the uploaded image.")
     st.stop()
 
+import torch
+from lung.inference import predict
+
+torch.set_num_threads(2)
 for path in selected:
     x, mask, elapsed = predict(path, image)
     st.subheader(path.stem.replace("_", " ").title())
