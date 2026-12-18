@@ -4,6 +4,38 @@ A classical Digital Image Processing (DIP) pipeline for chest X-rays: contrast e
 
 Evaluated on the **Montgomery County CXR dataset (138 images)**.
 
+## Example segmentation
+
+![Montgomery chest radiograph beside the estimated lung regions and the reference lung mask](reports/figures/montgomery.png)
+
+The middle panel misses part of the lung near the lower right of the image. Compare its jagged inner edges with the smoother expert outlines on the right.
+
+This **Python demonstration** uses a reduced-resolution copy of `MCUCXR_0001_0.png` from the [National Library of Medicine and Montgomery County dataset](https://data.lhncbc.nlm.nih.gov/public/Tuberculosis-Chest-X-ray-Datasets/Montgomery-County-CXR-Set/MontgomerySet/index.html). It follows the main steps of [the MATLAB script](src/chest_xray_improved.m). The resolution and filter implementations differ, so the example is separate from the reported MATLAB averages below.
+
+<details>
+<summary>Reproduce the example or export the original MATLAB figures</summary>
+
+With NumPy, SciPy, Matplotlib and opencv-python-headless installed, run [the preview script](examples/montgomery_preview.py) from the repository root. Supply the folder containing `CXR_png` and `ManualMask`.
+
+```sh
+python examples/montgomery_preview.py /path/to/MontgomerySet
+```
+
+To save MATLAB outputs without screenshots, run these commands from the repository root in MATLAB R2020a or later. Select the X-ray and both matching masks when prompted. Each run creates a separate local output folder.
+
+```matlab
+addpath('src')
+chest_xray_improved
+outDir = tempname(fullfile(pwd, 'reports', 'figures'));
+mkdir(outDir)
+for f = reshape(findall(groot, 'Type', 'figure'), 1, [])
+    exportgraphics(f, fullfile(outDir, sprintf('figure-%d.png', f.Number)), 'Resolution', 180)
+end
+disp(outDir)
+```
+
+</details>
+
 ## Pipeline
 
 1. Grayscale conversion
@@ -17,6 +49,10 @@ Evaluated on the **Montgomery County CXR dataset (138 images)**.
 
 ### Segmentation (138 images)
 
+![Mean Dice rose from 0.2678 to 0.6690 and mean IoU from 0.2162 to 0.5441.](reports/figures/segmentation.png)
+
+The chart uses the values in the [MATLAB comparison script](src/plot_segmentation_comparison.m). Both measures describe how closely the predicted lung masks overlap the reference masks. A score of 1 means exact agreement.
+
 | Method | Mean Dice | Mean IoU |
 |---|---|---|
 | Basic (global threshold) | 0.2678 | 0.2162 |
@@ -25,6 +61,10 @@ Evaluated on the **Montgomery County CXR dataset (138 images)**.
 The improved method restricts thresholding to the central chest region, removes small objects, and applies stronger morphological closing.
 
 ### Enhancement quality (mean over 138 images)
+
+![Entropy, RMS contrast and edge strength before enhancement, after CLAHE and after Wiener filtering.](reports/figures/enhancement.png)
+
+Each panel uses its own scale to compare processing stages for one metric.
 
 | Method | Entropy | RMS Contrast | Edge Strength |
 |---|---|---|---|
@@ -39,6 +79,8 @@ CLAHE increases information content (entropy) and edge detail; the Wiener filter
 
 ```
 .
+├── examples/                              # Optional Python preview
+├── reports/figures/                       # Sample and result charts
 ├── src/
 │   ├── chest_xray_main.m                  # basic pipeline
 │   ├── chest_xray_groundtruth.m           # segmentation + Dice/IoU on one image
