@@ -52,7 +52,6 @@ CLAHE increases information content (entropy) and edge detail; the Wiener filter
 │   ├── inspect_worst_cases.m
 │   ├── plot_segmentation_comparison.m
 │   └── roi_analysis_figure.m
-├── results/                               # .xlsx result tables and figures
 └── README.md
 ```
 
@@ -61,7 +60,7 @@ CLAHE increases information content (entropy) and edge detail; the Wiener filter
 **Requirements:** MATLAB with the Image Processing Toolbox.
 
 1. Download the [Montgomery County X-ray Set](https://www.kaggle.com/datasets/raddar/tuberculosis-chest-xrays-montgomery) (not included in this repo).
-2. Open MATLAB and run any script from `src/`, for example `chest_xray_improved.m`.
+2. From the repository root, run `addpath("src")` in MATLAB and run any script from `src/`, for example `chest_xray_improved.m`.
 3. Pick the X-ray (and the left/right lung masks) in the file dialogs. Batch scripts ask for the `CXR_png` folder.
 
 ## Notes and limitations
